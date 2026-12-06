@@ -37,7 +37,8 @@ Templates: `assets/templates/<name>-en.html` and `<name>-zh-tw.html`, self-conta
 | Diagrams | `references/mermaid.md` |
 | Change layout, construction or visual behaviour | `references/design.md` (and `anti-patterns.md`) |
 | Application UI | `references/app-ui.md` + `references/design.md` |
-| Review a page | `references/anti-patterns.md` |
+| Review a page | `references/anti-patterns.md` + `references/design.md` §8 |
+| Navigation, labels, eyebrows, leads, badges | `references/design.md` §8 (usability) |
 | Name, mark, voice, cover art or attribution | `BRAND.md` |
 
 ## 4 · Fill the template
@@ -46,8 +47,9 @@ Templates: `assets/templates/<name>-en.html` and `<name>-zh-tw.html`, self-conta
 2. Replace every `{{PLACEHOLDER}}`. Long bodies (`BODY_HTML`, `ARTICLE_HTML`, release notes) are prose HTML built from `references/components.md`.
 3. Delete blocks marked `OPTIONAL` that the material does not support, and add repeated items (rows, releases, nav groups) by copying the existing markup.
 4. Mark the current navigation link with `aria-current="page"`; keep ids unique and anchors resolvable.
-5. Follow `references/content.md`: no invented numbers, quotes, logos or screenshots; `[DATA NEEDED: what]` for gaps; translate every visible string in each language.
-6. A brand accent: override `--accent` on `:root` (light) and the dark blocks' `--accent`, `--accent-hover`, `--accent-soft`, `--accent-line`, `--band`; check contrast in both themes.
+5. Let the layout do the explaining (`references/design.md` §8): before keeping an eyebrow, lead, subtitle, TOC heading or badge, ask what it says that the position, heading or controls do not; if nothing, delete it. Keep dates, counts, categories, versions and every `aria-label`.
+6. Follow `references/content.md`: no invented numbers, quotes, logos or screenshots; `[DATA NEEDED: what]` for gaps; translate every visible string in each language.
+7. A brand accent: override `--accent` on `:root` (light) and the dark blocks' `--accent`, `--accent-hover`, `--accent-soft`, `--accent-line`, `--band`; check contrast in both themes.
 
 ## 5 · Verify
 
@@ -62,6 +64,7 @@ uv run --no-project --with weasyprint --with pymupdf python scripts/render.py br
 - rails continuous, one diamond per crossing, grid lines meeting rails, outer rails folded below 1264px;
 - headings wrap deliberately, Chinese text upright, no clipped labels at 320px, no horizontal scroll;
 - one accent, no blurred shadows or rounded corners, nothing invented;
+- header navigation on every page with the current section marked, controls at least 40px and stand-alone links at least 24px tall, and no label that repeats what the layout already says;
 - documents: page count, folios, no split tables or code, CJK glyphs present.
 
 Fix the most visible defects, re-run, and stop after three rounds; report what remains.
