@@ -7,9 +7,16 @@
 .chroma .line { display: flex; }
 .chroma .cl { flex: 1; }
 .chroma .hl { display: block; margin-inline: -20px; padding-inline: 20px; background: rgba(126, 155, 255, .12); box-shadow: inset 2px 0 0 #7e9bff; }
-.chroma .ln, .chroma .lnt { margin-right: 1.2em; color: #55575e; user-select: none; }
-.chroma .lntable { border-spacing: 0; }
-.chroma .lntd { vertical-align: top; padding: 0; }
+.chroma .ln, .chroma .lnt { margin-right: 1.2em; color: #7c7e87; user-select: none; }
+/* Line numbers in a table: the numbers stay put and the code scrolls beside them. */
+.chroma .lntable, .chroma .lntable tbody { display: block; margin: 0; }
+.chroma .lntable tr { display: flex; }
+.chroma .lntd { display: block; padding: 0; border: 0; }
+.chroma .lntd:last-child { flex: 1; min-width: 0; }
+.chroma .lntd:first-child pre { padding-right: 0; overflow: hidden; }
+.chroma .lntd:first-child .hl { margin-right: 0; padding-right: 0; }
+.chroma .lntd:last-child .hl { box-shadow: none; }
+.chroma .lnt { display: block; margin-right: 0; text-align: right; }
 
 .chroma :is(.c, .ch, .cm, .c1, .cs, .cpf) { color: #8b8d95; }
 .chroma .cp { color: #b7a2ff; }

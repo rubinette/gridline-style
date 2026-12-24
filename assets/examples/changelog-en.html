@@ -945,9 +945,10 @@ body:has(.band) .header-rails { display: block; }
   tab-size: 4;
 }
 .code-block .highlight { margin: 0; }
-.code-block pre code { font: inherit; }
+.code-block pre code { display: block; width: max-content; min-width: 100%; font: inherit; } /* as wide as the longest line, so a highlighted line is too */
 @media (max-width: 600px) {
   .code-block { margin-inline: calc(-1 * var(--pad) - 1px); box-shadow: none; border-inline: 0; }
+  li .code-block, .callout .code-block { margin-inline: 0; border-inline: 1px solid var(--code-line); }
 }
 
 /* ── Figures: image edge to edge in a hairline frame, a small hard offset in
@@ -1186,6 +1187,36 @@ body:has(.band) .header-rails { display: block; }
 .prose ul > li::marker { content: "▪  "; color: var(--muted); }
 .prose li > ul, .prose li > ol { margin: .3em 0; }
 
+/* Task lists: the box replaces the bullet. */
+.prose li:has(> input[type="checkbox"], > p:first-child > input[type="checkbox"]) { list-style: none; }
+.prose ul > li:has(> input[type="checkbox"], > p:first-child > input[type="checkbox"])::marker { content: none; }
+.prose li input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  width: 14px;
+  height: 14px;
+  margin: 0 calc(1.35em - 14px) 0 -1.6em; /* the space after the box fills the rest */
+  font: inherit;
+  border: 1px solid var(--muted);
+  background: var(--paper);
+  vertical-align: -.1em;
+}
+.prose li input[type="checkbox"]:checked::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 7px;
+  border: solid var(--ink);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+/* Definition lists. */
+.prose dt { font-weight: 600; }
+.prose dd { margin: .1em 0 .9em; color: var(--ink-2); }
+
 .prose hr {
   height: 12px;
   margin: 3em 0;
@@ -1204,12 +1235,14 @@ body:has(.band) .header-rails { display: block; }
 .prose blockquote:lang(zh) { font-style: normal; font-weight: 400; font-size: 20px; line-height: 1.75; }
 .prose blockquote p { margin: 0 0 .6em; }
 .prose blockquote > :last-child { margin-bottom: 0; }
+.prose blockquote .quote-source { color: var(--muted); font: 400 15px/1.6 var(--body); }
 
 .prose :not(pre) > code {
   padding: .1em .38em;
   border: 1px solid var(--line);
   background: var(--canvas);
   font: .86em/1 var(--code-font);
+  font-variant-ligatures: none; /* `---` must read as three hyphens */
   overflow-wrap: anywhere;
 }
 .prose a code { color: inherit; }
@@ -1243,6 +1276,9 @@ kbd.key {
   border-bottom-color: var(--line-strong);
   white-space: nowrap;
 }
+.prose :is(th, td)[style*="right"] { padding-right: 28px; white-space: nowrap; }
+.prose :is(th, td):last-child { padding-right: 0; }
+.prose td:not(.lntd) code { white-space: nowrap; }
 
 /* Bare <pre> (Markdown output without the .code-block wrapper). */
 .prose > pre {
@@ -1293,7 +1329,9 @@ kbd.key {
   .prose { font-size: 16.5px; }
   .prose h2 { font-size: 25px; }
   .prose:lang(zh) h2 { font-size: 23px; }
-  .prose blockquote { font-size: 19px; }
+  .prose blockquote, .prose blockquote:lang(zh) { font-size: 19px; }
+  /* Keep columns readable and let the table scroll, instead of squeezing Chinese to one character a line. */
+  .prose td:not([style*="right"], .lntd) { min-width: 6em; }
   .prose > pre { margin-inline: calc(-1 * var(--pad) - 1px); box-shadow: none; border-inline: 0; }
 }
 
@@ -1419,9 +1457,16 @@ kbd.key {
 .chroma .line { display: flex; }
 .chroma .cl { flex: 1; }
 .chroma .hl { display: block; margin-inline: -20px; padding-inline: 20px; background: rgba(126, 155, 255, .12); box-shadow: inset 2px 0 0 #7e9bff; }
-.chroma .ln, .chroma .lnt { margin-right: 1.2em; color: #55575e; user-select: none; }
-.chroma .lntable { border-spacing: 0; }
-.chroma .lntd { vertical-align: top; padding: 0; }
+.chroma .ln, .chroma .lnt { margin-right: 1.2em; color: #7c7e87; user-select: none; }
+/* Line numbers in a table: the numbers stay put and the code scrolls beside them. */
+.chroma .lntable, .chroma .lntable tbody { display: block; margin: 0; }
+.chroma .lntable tr { display: flex; }
+.chroma .lntd { display: block; padding: 0; border: 0; }
+.chroma .lntd:last-child { flex: 1; min-width: 0; }
+.chroma .lntd:first-child pre { padding-right: 0; overflow: hidden; }
+.chroma .lntd:first-child .hl { margin-right: 0; padding-right: 0; }
+.chroma .lntd:last-child .hl { box-shadow: none; }
+.chroma .lnt { display: block; margin-right: 0; text-align: right; }
 
 .chroma :is(.c, .ch, .cm, .c1, .cs, .cpf) { color: #8b8d95; }
 .chroma .cp { color: #b7a2ff; }
@@ -1680,14 +1725,17 @@ kbd.key {
   if (navigator.clipboard) {
     doc.querySelectorAll(".code-block").forEach((block) => {
       const btn = block.querySelector(".copy");
-      const code = block.querySelector("pre code") || block.querySelector("pre");
+      // With line numbers in a table, the first <pre> holds the numbers.
+      const code = block.querySelector(".lntd:last-child pre code") || block.querySelector("pre code") || block.querySelector("pre");
       if (!btn || !code) return;
       const label = btn.textContent;
       btn.hidden = false;
       btn.setAttribute("aria-live", "polite"); // screen readers hear "Copied
       btn.addEventListener("click", async () => {
         try {
-          await navigator.clipboard.writeText(code.innerText.replace(/\n$/, ""));
+          const copy = code.cloneNode(true);
+          copy.querySelectorAll(".ln").forEach((n) => n.remove());
+          await navigator.clipboard.writeText(copy.textContent.replace(/\n$/, ""));
           btn.textContent = btn.dataset.done || label;
           setTimeout(() => { btn.textContent = label; }, 1600);
         } catch (e) {}
@@ -1726,24 +1774,29 @@ kbd.key {
     addEventListener("resize", watch, { passive: true });
   }
 
-  // Highlight the current section in an on-this-page rail.
-  const tocLinks = [...doc.querySelectorAll(".toc-aside a[href^='#']")];
-  if (tocLinks.length && "IntersectionObserver" in window) {
-    const byHeading = new Map();
-    tocLinks.forEach((a) => {
-      const el = doc.getElementById(decodeURIComponent(a.hash.slice(1)));
-      if (el) byHeading.set(el, a);
-    });
+  // Highlight the current section in an on-this-page rail: the last heading
+  // above the upper third of the window, whichever way the reader got there.
+  const toc = [...doc.querySelectorAll(".toc-aside a[href^='#']")]
+    .map((link) => ({ link, heading: doc.getElementById(decodeURIComponent(link.hash.slice(1))) }))
+    .filter((item) => item.heading);
+  if (toc.length) {
     let active = null;
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        if (active) active.removeAttribute("aria-current");
-        active = byHeading.get(entry.target);
-        if (active) active.setAttribute("aria-current", "true");
-      });
-    }, { rootMargin: "-80px 0px -70% 0px" });
-    byHeading.forEach((_, el) => io.observe(el));
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const passed = toc.filter(({ heading }) => heading.getBoundingClientRect().top < innerHeight * 0.3);
+      const next = passed.length ? passed[passed.length - 1].link : null;
+      if (next === active) return;
+      if (active) active.removeAttribute("aria-current");
+      if (next) next.setAttribute("aria-current", "true");
+      active = next;
+    };
+    const queue = () => {
+      if (!queued) { queued = true; requestAnimationFrame(update); }
+    };
+    update();
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue, { passive: true });
   }
 })();</script>
 </body>

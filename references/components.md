@@ -133,7 +133,9 @@ Inside `<div class="prose">`:
 
 - Headings: `<h2 id="slug">Text<a class="anchor" href="#slug" aria-label="Link to this section">#</a></h2>`; h3 sans 600; h4 mono overline.
 - Lists (neutral square bullets), `ol.steps` (numbered steps with a rail), `blockquote` (pull quote), `hr` (hatched band), `kbd`, `mark`, inline `code`, footnotes (`.footnotes`).
-- Tables: wrap in `<div class="table-wrap">` for horizontal scroll.
+- Task lists: `<li><input type="checkbox" disabled checked> Text</li>`; the box replaces the bullet. Definition lists: plain `dl` / `dt` / `dd`.
+- Quote attribution: `<p class="quote-source">— Name, <em>Work</em></p>` as the last paragraph of the `blockquote`.
+- Tables: wrap in `<div class="table-wrap">` for horizontal scroll. Right-align numeric columns with `style="text-align: right"` on the cells; they never wrap.
 - Callout: `<div class="callout callout-note" role="note"><p class="callout-title">Note</p><p>…</p></div>`; `callout-tip`, `callout-important` look like note; `callout-warning` and `callout-caution` use the status colours.
 
 ### Code block [components + syntax]
@@ -146,7 +148,7 @@ Inside `<div class="prose">`:
 </figure>
 ```
 
-Highlight with Chroma class names (`.k` keyword, `.s` string, `.c1` comment, `.nf` function, `.gp` prompt, `.go` output…) or leave it monochrome.
+Highlight with Chroma class names (`.k` keyword, `.s` string, `.c1` comment, `.nf` function, `.gp` prompt, `.go` output…) or leave it monochrome. Mark a line with `<span class="line hl">`; for line numbers use Chroma's table output (`.lntable`), where the numbers stay put and only the code scrolls.
 
 ### Figure [components]
 

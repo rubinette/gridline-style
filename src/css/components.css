@@ -555,9 +555,10 @@
   tab-size: 4;
 }
 .code-block .highlight { margin: 0; }
-.code-block pre code { font: inherit; }
+.code-block pre code { display: block; width: max-content; min-width: 100%; font: inherit; } /* as wide as the longest line, so a highlighted line is too */
 @media (max-width: 600px) {
   .code-block { margin-inline: calc(-1 * var(--pad) - 1px); box-shadow: none; border-inline: 0; }
+  li .code-block, .callout .code-block { margin-inline: 0; border-inline: 1px solid var(--code-line); }
 }
 
 /* ── Figures: image edge to edge in a hairline frame, a small hard offset in

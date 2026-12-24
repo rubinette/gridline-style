@@ -68,6 +68,36 @@
 .prose ul > li::marker { content: "▪  "; color: var(--muted); }
 .prose li > ul, .prose li > ol { margin: .3em 0; }
 
+/* Task lists: the box replaces the bullet. */
+.prose li:has(> input[type="checkbox"], > p:first-child > input[type="checkbox"]) { list-style: none; }
+.prose ul > li:has(> input[type="checkbox"], > p:first-child > input[type="checkbox"])::marker { content: none; }
+.prose li input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  width: 14px;
+  height: 14px;
+  margin: 0 calc(1.35em - 14px) 0 -1.6em; /* the space after the box fills the rest */
+  font: inherit;
+  border: 1px solid var(--muted);
+  background: var(--paper);
+  vertical-align: -.1em;
+}
+.prose li input[type="checkbox"]:checked::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 7px;
+  border: solid var(--ink);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+/* Definition lists. */
+.prose dt { font-weight: 600; }
+.prose dd { margin: .1em 0 .9em; color: var(--ink-2); }
+
 .prose hr {
   height: 12px;
   margin: 3em 0;
@@ -86,12 +116,14 @@
 .prose blockquote:lang(zh) { font-style: normal; font-weight: 400; font-size: 20px; line-height: 1.75; }
 .prose blockquote p { margin: 0 0 .6em; }
 .prose blockquote > :last-child { margin-bottom: 0; }
+.prose blockquote .quote-source { color: var(--muted); font: 400 15px/1.6 var(--body); }
 
 .prose :not(pre) > code {
   padding: .1em .38em;
   border: 1px solid var(--line);
   background: var(--canvas);
   font: .86em/1 var(--code-font);
+  font-variant-ligatures: none; /* `---` must read as three hyphens */
   overflow-wrap: anywhere;
 }
 .prose a code { color: inherit; }
@@ -125,6 +157,9 @@ kbd.key {
   border-bottom-color: var(--line-strong);
   white-space: nowrap;
 }
+.prose :is(th, td)[style*="right"] { padding-right: 28px; white-space: nowrap; }
+.prose :is(th, td):last-child { padding-right: 0; }
+.prose td:not(.lntd) code { white-space: nowrap; }
 
 /* Bare <pre> (Markdown output without the .code-block wrapper). */
 .prose > pre {
@@ -175,6 +210,8 @@ kbd.key {
   .prose { font-size: 16.5px; }
   .prose h2 { font-size: 25px; }
   .prose:lang(zh) h2 { font-size: 23px; }
-  .prose blockquote { font-size: 19px; }
+  .prose blockquote, .prose blockquote:lang(zh) { font-size: 19px; }
+  /* Keep columns readable and let the table scroll, instead of squeezing Chinese to one character a line. */
+  .prose td:not([style*="right"], .lntd) { min-width: 6em; }
   .prose > pre { margin-inline: calc(-1 * var(--pad) - 1px); box-shadow: none; border-inline: 0; }
 }
