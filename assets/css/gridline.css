@@ -247,7 +247,9 @@ time, table, .count, .page-of, .post-meta, .stat-value, .price, .version { font-
 /* A junction is an empty <i> inside a box whose left and right edges are rails;
    its ::before / ::after are the two diamonds. The first junction marks the top
    edge, a second one (.junction + .junction) the bottom edge. */
-.junction { position: absolute; left: 0; right: 0; top: -1px; }
+/* font-style: an <i> is italic by default, and even an empty one makes the
+   browser download the italic face. */
+.junction { position: absolute; left: 0; right: 0; top: -1px; font-style: normal; }
 .junction + .junction { top: auto; bottom: -1px; }
 .divider.plain .junction { top: -1px; }
 
@@ -490,7 +492,8 @@ body:has(.band) .header-rails { display: block; }
   position: sticky;
   top: 0;
   z-index: 30;
-  background: color-mix(in srgb, var(--canvas) 94%, transparent);
+  /* Nearly opaque: with a dark code block scrolling beneath, the accent nav link keeps 4.5:1. */
+  background: color-mix(in srgb, var(--canvas) 98%, transparent);
   border-bottom: 1px solid var(--line);
 }
 @supports not (background: color-mix(in srgb, red, blue)) {
@@ -550,6 +553,7 @@ body:has(.band) .header-rails { display: block; }
   text-decoration-thickness: 1px;
   text-underline-offset: 6px;
 }
+.nav-links a[aria-current="page"]:hover { color: var(--accent-hover); } /* --accent on --hover is under 4.5:1 */
 
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .lang-switch { display: flex; gap: 8px; }
@@ -571,11 +575,11 @@ body:has(.band) .header-rails { display: block; }
   background: var(--surface);
   color: var(--ink);
   font: 13px var(--mono);
-  outline: none;
   -webkit-appearance: none;
   appearance: none;
 }
 .search input:focus { border-color: var(--accent); }
+.search input:focus-visible { outline-offset: 0; }
 .search input::placeholder { color: var(--muted); }
 .search kbd {
   position: absolute;
@@ -733,6 +737,12 @@ body:has(.band) .header-rails { display: block; }
 }
 .card-link:hover { background: var(--paper); }
 .card-link:focus-visible { outline-offset: -4px; }
+/* The link is the title alone, so screen readers announce "title, link" rather
+   than the whole card; its ::after makes the card one click target. */
+.card-title a { color: inherit; text-decoration: none; }
+.card-title a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.card-title a:focus-visible { outline: none; }
+.card-title a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -4px; }
 
 .card-media {
   aspect-ratio: 16 / 10;
@@ -2162,13 +2172,14 @@ pre.mermaid {
 /* ── Syntax colours for the dark code surface (both themes) ──────────────
    Chroma class names (Hugo's highlighter), so Hugo output and hand-marked
    template code share one palette. Restrained: blue keywords, green strings,
-   amber literals, gray comments. */
+   amber literals, gray comments. Every colour keeps 4.5:1 on a highlighted
+   line too. */
 
 .chroma { color: var(--code-ink); background: transparent; }
 .chroma .line { display: flex; }
 .chroma .cl { flex: 1; }
 .chroma .hl { display: block; margin-inline: -20px; padding-inline: 20px; background: rgba(126, 155, 255, .12); box-shadow: inset 2px 0 0 #7e9bff; }
-.chroma .ln, .chroma .lnt { margin-right: 1.2em; color: #7c7e87; user-select: none; }
+.chroma .ln, .chroma .lnt { margin-right: 1.2em; color: #8f919a; user-select: none; }
 /* Line numbers in a table: the numbers stay put and the code scrolls beside them. */
 .chroma .lntable, .chroma .lntable tbody { display: block; margin: 0; }
 .chroma .lntable tr { display: flex; }
@@ -2179,7 +2190,7 @@ pre.mermaid {
 .chroma .lntd:last-child .hl { box-shadow: none; }
 .chroma .lnt { display: block; margin-right: 0; text-align: right; }
 
-.chroma :is(.c, .ch, .cm, .c1, .cs, .cpf) { color: #8b8d95; }
+.chroma :is(.c, .ch, .cm, .c1, .cs, .cpf) { color: #9698a0; }
 .chroma .cp { color: #b7a2ff; }
 .chroma :is(.k, .kd, .kn, .kp, .kr, .kv) { color: #9eb0ff; }
 .chroma .kc { color: #f0c37e; }
@@ -2202,6 +2213,6 @@ pre.mermaid {
 .chroma :is(.gh, .gu) { color: #9eb0ff; font-weight: 600; }
 .chroma .ge { font-style: italic; }
 .chroma .gs { font-weight: 600; }
-.chroma .gp { color: #8b8d95; user-select: none; }
+.chroma .gp { color: #9698a0; user-select: none; }
 .chroma .go { color: #c9cad0; }
 .chroma .err { color: #f0a59a; }

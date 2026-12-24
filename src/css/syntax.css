@@ -1,13 +1,14 @@
 /* ── Syntax colours for the dark code surface (both themes) ──────────────
    Chroma class names (Hugo's highlighter), so Hugo output and hand-marked
    template code share one palette. Restrained: blue keywords, green strings,
-   amber literals, gray comments. */
+   amber literals, gray comments. Every colour keeps 4.5:1 on a highlighted
+   line too. */
 
 .chroma { color: var(--code-ink); background: transparent; }
 .chroma .line { display: flex; }
 .chroma .cl { flex: 1; }
 .chroma .hl { display: block; margin-inline: -20px; padding-inline: 20px; background: rgba(126, 155, 255, .12); box-shadow: inset 2px 0 0 #7e9bff; }
-.chroma .ln, .chroma .lnt { margin-right: 1.2em; color: #7c7e87; user-select: none; }
+.chroma .ln, .chroma .lnt { margin-right: 1.2em; color: #8f919a; user-select: none; }
 /* Line numbers in a table: the numbers stay put and the code scrolls beside them. */
 .chroma .lntable, .chroma .lntable tbody { display: block; margin: 0; }
 .chroma .lntable tr { display: flex; }
@@ -18,7 +19,7 @@
 .chroma .lntd:last-child .hl { box-shadow: none; }
 .chroma .lnt { display: block; margin-right: 0; text-align: right; }
 
-.chroma :is(.c, .ch, .cm, .c1, .cs, .cpf) { color: #8b8d95; }
+.chroma :is(.c, .ch, .cm, .c1, .cs, .cpf) { color: #9698a0; }
 .chroma .cp { color: #b7a2ff; }
 .chroma :is(.k, .kd, .kn, .kp, .kr, .kv) { color: #9eb0ff; }
 .chroma .kc { color: #f0c37e; }
@@ -41,6 +42,6 @@
 .chroma :is(.gh, .gu) { color: #9eb0ff; font-weight: 600; }
 .chroma .ge { font-style: italic; }
 .chroma .gs { font-weight: 600; }
-.chroma .gp { color: #8b8d95; user-select: none; }
+.chroma .gp { color: #9698a0; user-select: none; }
 .chroma .go { color: #c9cad0; }
 .chroma .err { color: #f0a59a; }

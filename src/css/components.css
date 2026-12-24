@@ -120,7 +120,8 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: color-mix(in srgb, var(--canvas) 94%, transparent);
+  /* Nearly opaque: with a dark code block scrolling beneath, the accent nav link keeps 4.5:1. */
+  background: color-mix(in srgb, var(--canvas) 98%, transparent);
   border-bottom: 1px solid var(--line);
 }
 @supports not (background: color-mix(in srgb, red, blue)) {
@@ -180,6 +181,7 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 6px;
 }
+.nav-links a[aria-current="page"]:hover { color: var(--accent-hover); } /* --accent on --hover is under 4.5:1 */
 
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .lang-switch { display: flex; gap: 8px; }
@@ -201,11 +203,11 @@
   background: var(--surface);
   color: var(--ink);
   font: 13px var(--mono);
-  outline: none;
   -webkit-appearance: none;
   appearance: none;
 }
 .search input:focus { border-color: var(--accent); }
+.search input:focus-visible { outline-offset: 0; }
 .search input::placeholder { color: var(--muted); }
 .search kbd {
   position: absolute;
@@ -363,6 +365,12 @@
 }
 .card-link:hover { background: var(--paper); }
 .card-link:focus-visible { outline-offset: -4px; }
+/* The link is the title alone, so screen readers announce "title, link" rather
+   than the whole card; its ::after makes the card one click target. */
+.card-title a { color: inherit; text-decoration: none; }
+.card-title a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.card-title a:focus-visible { outline: none; }
+.card-title a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -4px; }
 
 .card-media {
   aspect-ratio: 16 / 10;

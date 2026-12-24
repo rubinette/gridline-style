@@ -80,7 +80,7 @@ for (const file of files) {
           })
           .slice(0, 5)
           .map((el) => `${label(el)} → ${Math.round(el.getBoundingClientRect().right)}px`);
-        const small = [...document.querySelectorAll("a.button, button, .icon-btn, input:not([type=hidden]), select, summary")]
+        const small = [...document.querySelectorAll("a.button, button, .icon-btn, input:not([type=hidden], :disabled), select, summary")]
           .filter((el) => el.offsetParent && !el.closest("[hidden], .sr-only, .skip-link"))
           .filter((el) => el.getBoundingClientRect().height < 39.5)
           .slice(0, 5)

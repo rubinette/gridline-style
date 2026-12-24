@@ -114,14 +114,14 @@ Closing CTA: `<section class="cta grid-bg"><div class="frame cta-inner"><p class
 </section>
 
 <section class="frame card-grid">
-  <article class="card"><a class="card-link" href="#">
+  <article class="card"><div class="card-link">            <!-- the title is the link; it covers the whole card -->
     <div class="card-media"><img src="cover.png" alt=""></div>   <!-- or <svg class="sketch">, or .card-placeholder -->
     <div class="card-body">
-      <h2 class="card-title">Title</h2>
+      <h2 class="card-title"><a href="#">Title</a></h2>
       <p class="card-excerpt">Two-line excerpt.</p>
       <div class="card-meta"><span class="card-authors">Name</span><time datetime="2026-11-10">Nov 10, 2026</time></div>
     </div>
-  </a></article> …
+  </div></article> …
 </section>
 ```
 

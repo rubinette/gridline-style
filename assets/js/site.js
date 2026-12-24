@@ -44,9 +44,18 @@
   const nav = doc.getElementById("site-nav");
   if (nav && nav.children.length) {
     const setOpen = disclose(menuBtn, nav, "(min-width: 821px)");
-    if (setOpen) doc.addEventListener("click", (e) => {
-      if (nav.dataset.open === "true" && !nav.contains(e.target) && !menuBtn.contains(e.target)) setOpen(false);
-    });
+    if (setOpen) {
+      const isOpen = () => nav.dataset.open === "true";
+      // The menu comes before its button in the page, so Tab from the button
+      // would skip it: move focus in on opening, and close once focus leaves.
+      menuBtn.addEventListener("click", () => { if (isOpen()) nav.querySelector("a").focus(); });
+      nav.addEventListener("focusout", (e) => {
+        if (isOpen() && e.relatedTarget && !nav.contains(e.relatedTarget) && e.relatedTarget !== menuBtn) setOpen(false);
+      });
+      doc.addEventListener("click", (e) => {
+        if (isOpen() && !nav.contains(e.target) && !menuBtn.contains(e.target)) setOpen(false);
+      });
+    }
   }
   disclose(doc.querySelector(".docs-nav-toggle"), doc.getElementById("docs-nav-list"));
 

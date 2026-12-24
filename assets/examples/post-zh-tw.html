@@ -16,9 +16,40 @@
 <!-- OPTIONAL web fonts (OFL): IBM Plex Serif and Sans, Lilex, Noto Serif TC for titles and IBM Plex Sans TC for text and interface. Every face is sliced by unicode-range (Google Fonts; for Plex Sans TC, gridline-style's own frequency-ordered slices from scripts/fonts.py), so a page fetches only the slices holding its characters, never a whole CJK font. Delete this block for offline use, a strict CSP or no third-party requests; the stacks fall back to Noto Sans TC and platform fonts. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Serif:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Lilex:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400;500&amp;display=swap">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<script>
+(function (urls) {
+  // Added by script, a stylesheet does not hold up the first paint: text shows in a
+  // platform face and swaps. All of them switch on together (media), so no text
+  // borrows a weight or face from one that happened to arrive first and downloads
+  // slices it does not need. Once a page of this visit has loaded them they come from
+  // cache, so later pages wait for them (blocking="render") and do not flash.
+  var seen = null, links = [], left = urls.length;
+  function done() {
+    if (!--left) links.forEach(function (link) { link.media = "all"; });
+  }
+  try { seen = sessionStorage.getItem("gridline-fonts"); sessionStorage.setItem("gridline-fonts", "1"); } catch (e) {}
+  urls.forEach(function (url) {
+    var link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = url;
+    if (seen) link.setAttribute("blocking", "render");
+    else { link.media = "print"; link.onload = link.onerror = done; links.push(link); }
+    document.head.appendChild(link);
+  });
+})([
+  "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Lilex:wght@400;500;600&display=swap",
+  "https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400&display=swap",
+  "https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500&display=swap",
+  "https://cdn.jsdelivr.net/gh/rubinette/gridline-style@21b0d194c8859d70e3515e50a0a6a2efcebd32a1/assets/fonts/ibm-plex-sans-tc/plex-sans-tc.css"
+]);
+</script>
+<noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Serif:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Lilex:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rubinette/gridline-style@21b0d194c8859d70e3515e50a0a6a2efcebd32a1/assets/fonts/ibm-plex-sans-tc/plex-sans-tc.css">
+</noscript>
 <title>多人編輯的資料模型：為什麼我們選擇 CRDT · Orbitline</title>
 <meta name="description" content="兩個人同時在同一行打字時，誰的字該排在前面？這篇文章從一個最小的例子出發，說明我們如何選擇協作編輯的資料結構。">
 <style>
@@ -269,7 +300,9 @@ time, table, .count, .page-of, .post-meta, .stat-value, .price, .version { font-
 /* A junction is an empty <i> inside a box whose left and right edges are rails;
    its ::before / ::after are the two diamonds. The first junction marks the top
    edge, a second one (.junction + .junction) the bottom edge. */
-.junction { position: absolute; left: 0; right: 0; top: -1px; }
+/* font-style: an <i> is italic by default, and even an empty one makes the
+   browser download the italic face. */
+.junction { position: absolute; left: 0; right: 0; top: -1px; font-style: normal; }
 .junction + .junction { top: auto; bottom: -1px; }
 .divider.plain .junction { top: -1px; }
 
@@ -512,7 +545,8 @@ body:has(.band) .header-rails { display: block; }
   position: sticky;
   top: 0;
   z-index: 30;
-  background: color-mix(in srgb, var(--canvas) 94%, transparent);
+  /* Nearly opaque: with a dark code block scrolling beneath, the accent nav link keeps 4.5:1. */
+  background: color-mix(in srgb, var(--canvas) 98%, transparent);
   border-bottom: 1px solid var(--line);
 }
 @supports not (background: color-mix(in srgb, red, blue)) {
@@ -572,6 +606,7 @@ body:has(.band) .header-rails { display: block; }
   text-decoration-thickness: 1px;
   text-underline-offset: 6px;
 }
+.nav-links a[aria-current="page"]:hover { color: var(--accent-hover); } /* --accent on --hover is under 4.5:1 */
 
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .lang-switch { display: flex; gap: 8px; }
@@ -593,11 +628,11 @@ body:has(.band) .header-rails { display: block; }
   background: var(--surface);
   color: var(--ink);
   font: 13px var(--mono);
-  outline: none;
   -webkit-appearance: none;
   appearance: none;
 }
 .search input:focus { border-color: var(--accent); }
+.search input:focus-visible { outline-offset: 0; }
 .search input::placeholder { color: var(--muted); }
 .search kbd {
   position: absolute;
@@ -755,6 +790,12 @@ body:has(.band) .header-rails { display: block; }
 }
 .card-link:hover { background: var(--paper); }
 .card-link:focus-visible { outline-offset: -4px; }
+/* The link is the title alone, so screen readers announce "title, link" rather
+   than the whole card; its ::after makes the card one click target. */
+.card-title a { color: inherit; text-decoration: none; }
+.card-title a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.card-title a:focus-visible { outline: none; }
+.card-title a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -4px; }
 
 .card-media {
   aspect-ratio: 16 / 10;
@@ -1720,13 +1761,14 @@ pre.mermaid {
 /* ── Syntax colours for the dark code surface (both themes) ──────────────
    Chroma class names (Hugo's highlighter), so Hugo output and hand-marked
    template code share one palette. Restrained: blue keywords, green strings,
-   amber literals, gray comments. */
+   amber literals, gray comments. Every colour keeps 4.5:1 on a highlighted
+   line too. */
 
 .chroma { color: var(--code-ink); background: transparent; }
 .chroma .line { display: flex; }
 .chroma .cl { flex: 1; }
 .chroma .hl { display: block; margin-inline: -20px; padding-inline: 20px; background: rgba(126, 155, 255, .12); box-shadow: inset 2px 0 0 #7e9bff; }
-.chroma .ln, .chroma .lnt { margin-right: 1.2em; color: #7c7e87; user-select: none; }
+.chroma .ln, .chroma .lnt { margin-right: 1.2em; color: #8f919a; user-select: none; }
 /* Line numbers in a table: the numbers stay put and the code scrolls beside them. */
 .chroma .lntable, .chroma .lntable tbody { display: block; margin: 0; }
 .chroma .lntable tr { display: flex; }
@@ -1737,7 +1779,7 @@ pre.mermaid {
 .chroma .lntd:last-child .hl { box-shadow: none; }
 .chroma .lnt { display: block; margin-right: 0; text-align: right; }
 
-.chroma :is(.c, .ch, .cm, .c1, .cs, .cpf) { color: #8b8d95; }
+.chroma :is(.c, .ch, .cm, .c1, .cs, .cpf) { color: #9698a0; }
 .chroma .cp { color: #b7a2ff; }
 .chroma :is(.k, .kd, .kn, .kp, .kr, .kv) { color: #9eb0ff; }
 .chroma .kc { color: #f0c37e; }
@@ -1760,7 +1802,7 @@ pre.mermaid {
 .chroma :is(.gh, .gu) { color: #9eb0ff; font-weight: 600; }
 .chroma .ge { font-style: italic; }
 .chroma .gs { font-weight: 600; }
-.chroma .gp { color: #8b8d95; user-select: none; }
+.chroma .gp { color: #9698a0; user-select: none; }
 .chroma .go { color: #c9cad0; }
 .chroma .err { color: #f0a59a; }
 </style>
@@ -1783,7 +1825,7 @@ pre.mermaid {
       <a href="blog-index-zh-tw.html" aria-current="page">部落格</a>
     </nav>
     <div class="header-actions">
-      <button class="icon-btn theme-toggle" type="button" aria-label="切換深色模式" aria-pressed="false" hidden>
+      <button class="icon-btn theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" hidden>
         <svg class="icon-sun" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" stroke-linecap="square"/></svg>
         <svg class="icon-moon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 9.6A5.5 5.5 0 0 1 6.4 2.5a5.5 5.5 0 1 0 7.1 7.1Z" fill="none" stroke="currentColor"/></svg>
       </button>
@@ -2127,9 +2169,18 @@ pre.mermaid {
   const nav = doc.getElementById("site-nav");
   if (nav && nav.children.length) {
     const setOpen = disclose(menuBtn, nav, "(min-width: 821px)");
-    if (setOpen) doc.addEventListener("click", (e) => {
-      if (nav.dataset.open === "true" && !nav.contains(e.target) && !menuBtn.contains(e.target)) setOpen(false);
-    });
+    if (setOpen) {
+      const isOpen = () => nav.dataset.open === "true";
+      // The menu comes before its button in the page, so Tab from the button
+      // would skip it: move focus in on opening, and close once focus leaves.
+      menuBtn.addEventListener("click", () => { if (isOpen()) nav.querySelector("a").focus(); });
+      nav.addEventListener("focusout", (e) => {
+        if (isOpen() && e.relatedTarget && !nav.contains(e.relatedTarget) && e.relatedTarget !== menuBtn) setOpen(false);
+      });
+      doc.addEventListener("click", (e) => {
+        if (isOpen() && !nav.contains(e.target) && !menuBtn.contains(e.target)) setOpen(false);
+      });
+    }
   }
   disclose(doc.querySelector(".docs-nav-toggle"), doc.getElementById("docs-nav-list"));
 

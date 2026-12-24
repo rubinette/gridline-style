@@ -59,7 +59,9 @@
 /* A junction is an empty <i> inside a box whose left and right edges are rails;
    its ::before / ::after are the two diamonds. The first junction marks the top
    edge, a second one (.junction + .junction) the bottom edge. */
-.junction { position: absolute; left: 0; right: 0; top: -1px; }
+/* font-style: an <i> is italic by default, and even an empty one makes the
+   browser download the italic face. */
+.junction { position: absolute; left: 0; right: 0; top: -1px; font-style: normal; }
 .junction + .junction { top: auto; bottom: -1px; }
 .divider.plain .junction { top: -1px; }
 
