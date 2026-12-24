@@ -62,7 +62,8 @@ scripts/            build.py, check.py, layout.mjs, render.py, brand.mjs, tests/
 2. Run `python3 scripts/build.py` to regenerate `assets/`.
 3. Run `python3 -m unittest discover -s scripts/tests` (one test confirms `assets/` matches the sources) and `node scripts/layout.mjs assets/examples/*.html`.
 4. When a rule or value changes, update `references/design.md` and `references/tokens.json` to match.
-5. hugo-gridline uses the CSS and JS modules from here directly: run `python3 scripts/sync-gridline-style.py` in the theme to sync them, then check its example site.
+5. GitHub Actions repeats step 3 on every push (`.github/workflows/check.yml`). To release, set `VERSION`, push it, wait for the checks to pass, then push the tag `v<VERSION>`. Published tags never move.
+6. hugo-gridline uses the CSS and JS modules from here directly: run `python3 scripts/sync-gridline-style.py` in the theme to sync them, then check its example site.
 
 A template source starts with `<!-- gridline css="…" -->`, naming the CSS modules to inline. `<!--@part:name-->` includes a shared fragment, `[[ui:key]]` becomes an interface string, and `{{PLACEHOLDER}}` is left for the user to fill. In example content, a value written as `"@file.html"` reads long-form HTML from `src/content/`.
 
